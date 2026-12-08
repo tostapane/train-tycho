@@ -1,6 +1,6 @@
 # Makes training cases with a teacher model behind an OpenAI-style /v1/completions server (llama-server or vLLM).
-# Pass 1 (messages): the teacher writes the user's message(s) for each recipe; a 4th copy of the same messages is dropped.
-# Pass 2 (runs): the teacher plays the assistant live on the fake phone; code checks the outcome.
+# Pass 1 (messages): the teacher writes each recipe's user message(s). Pass 2 (runs): it plays the assistant live on the
+# fake phone and code checks the outcome. NOT COMPLETE: the recipes cover 22 of the 38 tools in app/tools.json (GENERATION.md).
 # Usage: uv run generate.py messages|runs --count N [--server URL] [--workers W] [--think-budget T] [--out DIR]
 
 import argparse

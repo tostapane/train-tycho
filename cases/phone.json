@@ -24,8 +24,30 @@
       {"name": "Kenji Tanaka", "phone": "+81 90-1234-5678", "email": "kenji.t@example.com"}
     ],
     "notes": [
-      {"text": "Shopping: milk, eggs, coffee"},
+      {"text": "Car plate: FX 482 KL"},
       {"text": "Bike lock code 4471"}
+    ],
+    "lists": [
+      {"name": "Shopping", "items": ["milk", "eggs", "coffee"]},
+      {"name": "To-do", "items": ["renew passport", "call the plumber", "book the car service"]}
+    ],
+    "status": {"battery": 37, "charging": false, "wifi": true, "bluetooth": false, "free_gb": 12},
+    "notifications": [
+      {"app": "WhatsApp", "from": "Marco Rossi", "time": "09:52", "text": "Running 10 min late, start without me"},
+      {"app": "Signal", "from": "Anna Greco", "time": "09:41", "text": "Still on for lunch tomorrow?"},
+      {"app": "Email", "from": "Trenitalia", "time": "08:15", "text": "Your ticket Rome-Milan, 22 Nov, 07:35, coach 6, seat 12A"},
+      {"app": "WhatsApp", "from": "Mom", "time": "07:30", "text": "Call me when you can"}
+    ],
+    "files": [
+      {"name": "march-invoice.txt", "folder": "Documents/Invoices/2026/", "text": "Invoice 2026-031\nClient: Studio Verdi\nWeb design, March: 1,200.00 EUR\nVAT 22%: 264.00 EUR\nTotal: 1,464.00 EUR\nDue: 2026-04-15"},
+      {"name": "2026-march-invoice-final.pdf", "folder": "Documents/Invoices/2026/"},
+      {"name": "Tax return 2025.pdf", "folder": "Documents/Taxes/"},
+      {"name": "todo.md", "folder": "Documents/", "text": "- call the plumber about the kitchen tap\n- renew the bus pass\n- send Luca the photos"},
+      {"name": "pancake-recipe.md", "folder": "Documents/Recipes/", "text": "# Pancakes\n200 g flour\n2 eggs\n300 ml milk\n1 tbsp sugar\npinch of salt\nMix, rest 20 minutes, fry in butter."},
+      {"name": "Passport renewal checklist.txt", "folder": "Documents/", "text": "1. Two photos\n2. Old passport\n3. Payment receipt, 73.50 EUR\n4. Appointment at the police office"},
+      {"name": "passport-scan.pdf", "folder": "Documents/"},
+      {"name": "IMG_20260312_101500.jpg", "folder": "Pictures/"},
+      {"name": "boarding-pass-FCO-LIS.pdf", "folder": "Download/"}
     ]
   }
 }

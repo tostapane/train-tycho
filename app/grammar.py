@@ -14,7 +14,9 @@ GRAMMAR_FILE = Path(__file__).parent / "hven.gbnf"
 # Value shapes. Ranges (hour <= 23) and real dates are checked by the tools, not here.
 COMMON_RULES = """
 integer ::= "-"? [0-9]{1,6}
+number ::= "-"? [0-9]{1,9} ("." [0-9]{1,6})?
 text ::= [^<\\n]+
+quoted ::= "\\"" [^"\\\\<\\n]+ "\\""
 date ::= [0-9]{4} "-" [0-9]{2} "-" [0-9]{2}
 time ::= [0-9]{2} ":" [0-9]{2}
 boolean ::= "true" | "false"
@@ -26,11 +28,17 @@ def literal(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
+# The rule for one item of an array, which is JSON: text is quoted ("milk"), a fixed choice is one of its quoted values.
+def item_rule(items: dict) -> str:
+    if "enum" in items:
+        return "(" + " | ".join(literal(json.dumps(v)) for v in items["enum"]) + ")"
+    return "quoted" if items["type"] == "string" else value_rule(items)
+
+
 # The rule for one parameter's value, from its JSON schema.
 def value_rule(schema: dict) -> str:
     if schema["type"] == "array":
-        items = schema["items"]
-        item = "(" + " | ".join(literal(json.dumps(v)) for v in items["enum"]) + ")" if "enum" in items else value_rule(items)
+        item = item_rule(schema["items"])
         return f'"[" {item} ("," " "? {item})* "]"'
     if "enum" in schema:
         return "(" + " | ".join(literal(v) for v in schema["enum"]) + ")"
@@ -62,15 +70,22 @@ def build(tools: list[dict] | None = None) -> str:
 
 
 # The same value shapes as regexes.
-COMMON_PATTERNS = {"integer": r"-?[0-9]{1,6}", "text": r"[^<\n]+", "date": r"[0-9]{4}-[0-9]{2}-[0-9]{2}",
-                   "time": r"[0-9]{2}:[0-9]{2}", "boolean": r"(?:true|false)"}
+COMMON_PATTERNS = {"integer": r"-?[0-9]{1,6}", "number": r"-?[0-9]{1,9}(?:\.[0-9]{1,6})?", "text": r"[^<\n]+",
+                   "quoted": r'"[^"\\<\n]+"', "date": r"[0-9]{4}-[0-9]{2}-[0-9]{2}", "time": r"[0-9]{2}:[0-9]{2}",
+                   "boolean": r"(?:true|false)"}
+
+
+# The regex for one item of an array: twin of item_rule.
+def item_pattern(items: dict) -> str:
+    if "enum" in items:
+        return "(?:" + "|".join(re.escape(json.dumps(v)) for v in items["enum"]) + ")"
+    return COMMON_PATTERNS["quoted"] if items["type"] == "string" else value_pattern(items)
 
 
 # The regex for one parameter's value: twin of value_rule.
 def value_pattern(schema: dict) -> str:
     if schema["type"] == "array":
-        items = schema["items"]
-        item = "(?:" + "|".join(re.escape(json.dumps(v)) for v in items["enum"]) + ")" if "enum" in items else value_pattern(items)
+        item = item_pattern(schema["items"])
         return rf"\[{item}(?:, ?{item})*\]"
     if "enum" in schema:
         return "(?:" + "|".join(re.escape(v) for v in schema["enum"]) + ")"

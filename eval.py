@@ -17,7 +17,7 @@ from app.grammar import GRAMMAR_FILE, build
 
 HERE = Path(__file__).parent
 MAX_CALLS = 3          # tool calls per user message; after that the model must answer
-CONTEXT_SIZE = 4096    # as ModelConfig.CONTEXT_SIZE
+CONTEXT_SIZE = 8192    # as ModelConfig.CONTEXT_SIZE
 
 # Sampling as in the app (ModelConfig.kt): top-k, temperature, then a random pick. The app's presence penalty
 # is left out: llama-server also counts prompt tokens in it (the user's own words get penalized), the app doesn't.
@@ -75,8 +75,8 @@ def parse_call(text: str) -> tuple[str, dict] | None:
     args = {}
     for param, value in re.findall(r"<parameter=([^>]+)>\n(.*?)\n</parameter>", call.group(1), re.S):
         kind = schema[param]["type"]
-        args[param] = int(value) if kind == "integer" else value == "true" if kind == "boolean" \
-            else json.loads(value) if kind == "array" else value
+        args[param] = int(value) if kind == "integer" else float(value) if kind == "number" \
+            else value == "true" if kind == "boolean" else json.loads(value, strict=False) if kind == "array" else value
     return name, args
 
 
@@ -160,9 +160,9 @@ def in_answer(answer: str, part: str) -> bool:
     return re.search(pattern, answer) is not None
 
 
-# Check that the model saw the exact recipient or event ids before acting on them.
+# Check that the model saw the exact recipient, or the ids of the events, notes or reminders, before acting on them.
 def grounded_actions(log: list) -> bool:
-    numbers, emails, ids = set(), set(), set()
+    numbers, emails, ids = set(), set(), {"events": set(), "notes": set(), "reminders": set()}
     for entry in log:
         if "tool" not in entry:
             continue
@@ -173,13 +173,16 @@ def grounded_actions(log: list) -> bool:
                 if email != "none":
                     emails.add(email.lower())
         elif name in ("find_events", "add_event"):  # add_event answers "Added: id 8: ..."
-            ids.update(int(i) for i in re.findall(r"^(?:Added: )?id (\d+):", result, re.M))
+            ids["events"].update(int(i) for i in re.findall(r"^(?:Added: )?id (\d+):", result, re.M))
+        elif name in ("find_notes", "find_reminders"):
+            ids[name[5:]].update(int(i) for i in re.findall(r"^id (\d+):", result, re.M))
         elif name in ("call", "draft_message") and args.get("number"):
             if re.sub(r"[^0-9+]", "", args["number"]) not in numbers:
                 return False
         elif name == "draft_email" and args.get("to") and args["to"].lower() not in emails:
             return False
-        elif name in ("edit_events", "delete_events") and not ids.issuperset(args["ids"]):
+        elif name in ("edit_events", "delete_events", "delete_notes", "delete_reminders") \
+                and not ids[name.partition("_")[2]].issuperset(args["ids"]):
             return False
     return True
 

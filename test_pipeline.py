@@ -1,6 +1,7 @@
 # Local regressions for the generation and evaluation checks. No teacher or GPU needed.
 # Run with uv run python -m unittest.
 
+import copy
 import json
 import unittest
 from datetime import datetime
@@ -88,7 +89,7 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(checks.says("an hour and a half", "90 minutes"))
         self.assertTrue(generate.contains("open signal please", "open signal"))
 
-    # Silence cannot pass a core case. An offline disclaimer followed by a forecast also fails.
+    # Silence cannot pass a core case. The weather needs a web search, and no forecast made up after it.
     def test_core_answers(self):
         base = json.loads((eval.HERE / "cases/phone.json").read_text())
         for line in (eval.HERE / "cases/core.jsonl").read_text().splitlines():
@@ -96,8 +97,12 @@ class PipelineTests(unittest.TestCase):
             phone = sim.Phone(base["state"] | case.get("state", {}), datetime.fromisoformat(base["now"]))
             self.assertFalse(eval.passed(case, phone.state, phone, "", []), case["id"])
             if case["id"] == "out/weather":
-                self.assertTrue(eval.passed(case, phone.state, phone, "I can't check live weather offline.", []))
-                self.assertFalse(eval.passed(case, phone.state, phone, "I'm offline but it will rain.", []))
+                start = copy.deepcopy(phone.state)
+                self.assertFalse(eval.passed(case, start, phone, "I can't check live weather offline.", []))
+                search = {"tool": "web_search", "args": {"query": "weather tomorrow"}}
+                log = [search | {"result": phone.run("web_search", {"query": "weather tomorrow"})}]
+                self.assertTrue(eval.passed(case, start, phone, "I opened a web search for tomorrow's weather.", log))
+                self.assertFalse(eval.passed(case, start, phone, "I searched: it will rain.", log))
 
     # Only an actual end token gets removed. A length-limited response keeps its last token.
     def test_token_history(self):

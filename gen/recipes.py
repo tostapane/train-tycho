@@ -814,6 +814,7 @@ CATEGORIES = {
 }
 
 # The tools a correct run of each kind may call; any other call is a useless one and fails the run.
+# NOT COMPLETE: no kind uses the 16 tools added on 2026-12-08 (lists, files, notifications, web_search, convert...).
 ALLOWED_TOOLS = {
     "call_one": ["find_contact", "call"],
     "message_one": ["find_contact", "draft_message"],

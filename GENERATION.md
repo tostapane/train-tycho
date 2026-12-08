@@ -1,5 +1,13 @@
 # Generating the training data on Brev
 
+> **Not complete (2026-12-08).** The recipes cover only the first 22 tools of `app/tools.json`. The 16 tools added on
+> 2026-12-08 have no recipes yet: `add_contact`, `find_reminders`, `delete_reminders`, `delete_notes`, `add_to_list`,
+> `remove_from_list`, `show_list`, `do_not_disturb`, `phone_status`, `convert`, `time_in`, `web_search`,
+> `read_notifications`, `find_files`, `read_file`, `open_file`. Three things in today's recipes also contradict them:
+> the `cant` kind teaches "I can't" for weather, news and exchange rates (now `web_search`); notes about shopping
+> overlap the list tools; and `find_notes` now shows ids. Data generated before this date needs those runs dropped or
+> replayed before training.
+
 The 27B does both passes: it writes the user messages, then plays them on the fake phone (80-87% pass in the pilot).
 One command runs both, in the background; every case is saved as soon as it's done, and both passes resume where
 they stopped.

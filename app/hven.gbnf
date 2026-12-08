@@ -1,4 +1,4 @@
-root ::= "<tool_call>\n<function=" (set-timer | set-alarm | find-events | add-event | edit-events | delete-events | find-contact | call | draft-message | draft-email | add-reminder | add-note | find-notes | open-app | navigate | flashlight | open-settings | media-control | volume | play-music | calculate | days-until) "</function>\n</tool_call>"
+root ::= "<tool_call>\n<function=" (set-timer | set-alarm | find-events | add-event | edit-events | delete-events | find-contact | call | draft-message | draft-email | add-contact | add-reminder | find-reminders | delete-reminders | add-note | find-notes | delete-notes | add-to-list | remove-from-list | show-list | open-app | navigate | flashlight | open-settings | do-not-disturb | phone-status | media-control | volume | play-music | calculate | days-until | convert | time-in | web-search | read-notifications | find-files | read-file | open-file) "</function>\n</tool_call>"
 
 set-timer-hours ::= "<parameter=hours>\n" integer "\n</parameter>\n"
 set-timer-minutes ::= "<parameter=minutes>\n" integer "\n</parameter>\n"
@@ -41,15 +41,33 @@ draft-email-to ::= "<parameter=to>\n" text "\n</parameter>\n"
 draft-email-subject ::= "<parameter=subject>\n" text "\n</parameter>\n"
 draft-email-body ::= "<parameter=body>\n" text "\n</parameter>\n"
 draft-email ::= "draft_email>\n" draft-email-to? draft-email-subject? draft-email-body
+add-contact-name ::= "<parameter=name>\n" text "\n</parameter>\n"
+add-contact-number ::= "<parameter=number>\n" text "\n</parameter>\n"
+add-contact-email ::= "<parameter=email>\n" text "\n</parameter>\n"
+add-contact ::= "add_contact>\n" add-contact-name add-contact-number add-contact-email?
 add-reminder-text ::= "<parameter=text>\n" text "\n</parameter>\n"
 add-reminder-date ::= "<parameter=date>\n" date "\n</parameter>\n"
 add-reminder-time ::= "<parameter=time>\n" time "\n</parameter>\n"
 add-reminder-in-minutes ::= "<parameter=in_minutes>\n" integer "\n</parameter>\n"
 add-reminder ::= "add_reminder>\n" add-reminder-text add-reminder-date? add-reminder-time? add-reminder-in-minutes?
+find-reminders-query ::= "<parameter=query>\n" text "\n</parameter>\n"
+find-reminders ::= "find_reminders>\n" find-reminders-query?
+delete-reminders-ids ::= "<parameter=ids>\n" "[" integer ("," " "? integer)* "]" "\n</parameter>\n"
+delete-reminders ::= "delete_reminders>\n" delete-reminders-ids
 add-note-text ::= "<parameter=text>\n" text "\n</parameter>\n"
 add-note ::= "add_note>\n" add-note-text
 find-notes-query ::= "<parameter=query>\n" text "\n</parameter>\n"
 find-notes ::= "find_notes>\n" find-notes-query
+delete-notes-ids ::= "<parameter=ids>\n" "[" integer ("," " "? integer)* "]" "\n</parameter>\n"
+delete-notes ::= "delete_notes>\n" delete-notes-ids
+add-to-list-list ::= "<parameter=list>\n" text "\n</parameter>\n"
+add-to-list-items ::= "<parameter=items>\n" "[" quoted ("," " "? quoted)* "]" "\n</parameter>\n"
+add-to-list ::= "add_to_list>\n" add-to-list-list add-to-list-items
+remove-from-list-list ::= "<parameter=list>\n" text "\n</parameter>\n"
+remove-from-list-items ::= "<parameter=items>\n" "[" quoted ("," " "? quoted)* "]" "\n</parameter>\n"
+remove-from-list ::= "remove_from_list>\n" remove-from-list-list remove-from-list-items
+show-list-list ::= "<parameter=list>\n" text "\n</parameter>\n"
+show-list ::= "show_list>\n" show-list-list?
 open-app-name ::= "<parameter=name>\n" text "\n</parameter>\n"
 open-app ::= "open_app>\n" open-app-name
 navigate-destination ::= "<parameter=destination>\n" text "\n</parameter>\n"
@@ -58,6 +76,9 @@ flashlight-on ::= "<parameter=on>\n" boolean "\n</parameter>\n"
 flashlight ::= "flashlight>\n" flashlight-on
 open-settings-panel ::= "<parameter=panel>\n" ("wifi" | "bluetooth" | "dnd" | "airplane" | "location" | "battery" | "display" | "sound") "\n</parameter>\n"
 open-settings ::= "open_settings>\n" open-settings-panel
+do-not-disturb-on ::= "<parameter=on>\n" boolean "\n</parameter>\n"
+do-not-disturb ::= "do_not_disturb>\n" do-not-disturb-on
+phone-status ::= "phone_status>\n"
 media-control-action ::= "<parameter=action>\n" ("play" | "pause" | "next" | "previous") "\n</parameter>\n"
 media-control ::= "media_control>\n" media-control-action
 volume-direction ::= "<parameter=direction>\n" ("up" | "down") "\n</parameter>\n"
@@ -69,9 +90,28 @@ calculate-expression ::= "<parameter=expression>\n" text "\n</parameter>\n"
 calculate ::= "calculate>\n" calculate-expression
 days-until-date ::= "<parameter=date>\n" date "\n</parameter>\n"
 days-until ::= "days_until>\n" days-until-date
+convert-value ::= "<parameter=value>\n" number "\n</parameter>\n"
+convert-from-unit ::= "<parameter=from_unit>\n" ("mm" | "cm" | "m" | "km" | "in" | "ft" | "yd" | "mi" | "g" | "kg" | "oz" | "lb" | "ml" | "l" | "tsp" | "tbsp" | "floz" | "cup" | "pt" | "gal" | "celsius" | "fahrenheit" | "kmh" | "mph") "\n</parameter>\n"
+convert-to-unit ::= "<parameter=to_unit>\n" ("mm" | "cm" | "m" | "km" | "in" | "ft" | "yd" | "mi" | "g" | "kg" | "oz" | "lb" | "ml" | "l" | "tsp" | "tbsp" | "floz" | "cup" | "pt" | "gal" | "celsius" | "fahrenheit" | "kmh" | "mph") "\n</parameter>\n"
+convert ::= "convert>\n" convert-value convert-from-unit convert-to-unit
+time-in-place ::= "<parameter=place>\n" text "\n</parameter>\n"
+time-in-at ::= "<parameter=at>\n" time "\n</parameter>\n"
+time-in ::= "time_in>\n" time-in-place time-in-at?
+web-search-query ::= "<parameter=query>\n" text "\n</parameter>\n"
+web-search ::= "web_search>\n" web-search-query
+read-notifications-app ::= "<parameter=app>\n" text "\n</parameter>\n"
+read-notifications ::= "read_notifications>\n" read-notifications-app?
+find-files-query ::= "<parameter=query>\n" text "\n</parameter>\n"
+find-files ::= "find_files>\n" find-files-query
+read-file-id ::= "<parameter=id>\n" integer "\n</parameter>\n"
+read-file ::= "read_file>\n" read-file-id
+open-file-id ::= "<parameter=id>\n" integer "\n</parameter>\n"
+open-file ::= "open_file>\n" open-file-id
 
 integer ::= "-"? [0-9]{1,6}
+number ::= "-"? [0-9]{1,9} ("." [0-9]{1,6})?
 text ::= [^<\n]+
+quoted ::= "\"" [^"\\<\n]+ "\""
 date ::= [0-9]{4} "-" [0-9]{2} "-" [0-9]{2}
 time ::= [0-9]{2} ":" [0-9]{2}
 boolean ::= "true" | "false"

@@ -25,8 +25,10 @@ These must stay identical to what `../hven` ships; a change on one side needs th
 
 ## Structure
 
-- `app/`: the contract above, plus `grammar.py` (tools → `hven.gbnf`, and a regex twin of the grammar).
+- `app/`: the contract above, plus `grammar.py` (tools → `hven.gbnf`, and a regex twin of the grammar) and `files.py`
+  (how `find_files` ranks names, twin of the app's `Files.kt`).
 - `eval.py`, `cases/`: the eval runs the hand-written cases (`core.jsonl`) on the base phone (`phone.json`).
+  `new-tools.jsonl`: proposed cases for the 16 tools added on 2026-12-08, not approved yet (`--cases cases/new-tools.jsonl`).
 - `gen/`: what a generated case is made of. `ingredients.json` and `phones.py`: names, numbers, events and notes from
   many regions, random phones. `recipes.py`: recipe kinds by category; code computes each expected outcome.
   `writer.json`: message styles and the examples the teacher sees. `checks.py`: does a message say what the recipe needs.
@@ -41,7 +43,7 @@ These must stay identical to what `../hven` ships; a change on one side needs th
 Python 3.14 via `uv`, standard library only.
 
 - llama-server: `cmake -S ../hven/third_party/llama.cpp -B build/llama -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_USE_PREBUILT_UI=OFF && cmake --build build/llama --target llama-server -j`
-- Eval: `build/llama/bin/llama-server -m MODEL.gguf -c 4096`, then `uv run eval.py [--think] [--runs N] [--only PREFIX]`.
+- Eval: `build/llama/bin/llama-server -m MODEL.gguf -c 8192`, then `uv run eval.py [--think] [--runs N] [--only PREFIX]`.
 - Data: a teacher behind an OpenAI-style `/v1/completions` server, then
   `uv run generate.py messages --count N` and `uv run generate.py runs --count N` (`--workers`, `--think-budget`, `--out`).
 - Previews: `uv run python -m gen.recipes`, `uv run python -m gen.phones`.

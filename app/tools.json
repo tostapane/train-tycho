@@ -60,10 +60,28 @@
     "hven": {"kind": "action", "confirm": false, "opens_app": true}
   },
   {
+    "name": "add_contact",
+    "description": "Open the contacts app with a new contact filled in; the user presses save.",
+    "parameters": {"type": "object", "properties": {"name": {"type": "string"}, "number": {"type": "string"}, "email": {"type": "string"}}, "required": ["name", "number"]},
+    "hven": {"kind": "action", "confirm": false, "opens_app": true}
+  },
+  {
     "name": "add_reminder",
     "description": "Show the user a notification at a date and time, or in some minutes.",
     "parameters": {"type": "object", "properties": {"text": {"type": "string"}, "date": {"type": "string", "format": "date"}, "time": {"type": "string", "format": "time", "description": "HH:MM, 24-hour"}, "in_minutes": {"type": "integer", "description": "instead of date and time, e.g. 90 for in an hour and a half"}}, "required": ["text"]},
     "hven": {"kind": "action", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "find_reminders",
+    "description": "List the reminders that are set, with their ids; with a query, only those whose text has all its words.",
+    "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": []},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "delete_reminders",
+    "description": "Delete reminders by id.",
+    "parameters": {"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["ids"]},
+    "hven": {"kind": "action", "confirm": true, "opens_app": false}
   },
   {
     "name": "add_note",
@@ -73,8 +91,32 @@
   },
   {
     "name": "find_notes",
-    "description": "Search the saved notes.",
+    "description": "Search the saved notes; returns them with their ids.",
     "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "delete_notes",
+    "description": "Delete notes by id.",
+    "parameters": {"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["ids"]},
+    "hven": {"kind": "action", "confirm": true, "opens_app": false}
+  },
+  {
+    "name": "add_to_list",
+    "description": "Add items to a list (shopping, to-do, packing...); a new name starts a new list.",
+    "parameters": {"type": "object", "properties": {"list": {"type": "string", "description": "the list's name, e.g. shopping"}, "items": {"type": "array", "items": {"type": "string"}}}, "required": ["list", "items"]},
+    "hven": {"kind": "action", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "remove_from_list",
+    "description": "Remove items from a list, e.g. once they are bought or done.",
+    "parameters": {"type": "object", "properties": {"list": {"type": "string", "description": "the list's name, e.g. shopping"}, "items": {"type": "array", "items": {"type": "string"}}}, "required": ["list", "items"]},
+    "hven": {"kind": "action", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "show_list",
+    "description": "Show the items of a list; without a name, every list and how many items it has.",
+    "parameters": {"type": "object", "properties": {"list": {"type": "string", "description": "the list's name, e.g. shopping"}}, "required": []},
     "hven": {"kind": "read", "confirm": false, "opens_app": false}
   },
   {
@@ -100,6 +142,18 @@
     "description": "Open a settings panel of the phone.",
     "parameters": {"type": "object", "properties": {"panel": {"type": "string", "enum": ["wifi", "bluetooth", "dnd", "airplane", "location", "battery", "display", "sound"]}}, "required": ["panel"]},
     "hven": {"kind": "action", "confirm": false, "opens_app": true}
+  },
+  {
+    "name": "do_not_disturb",
+    "description": "Turn do not disturb on or off: it silences calls and notifications.",
+    "parameters": {"type": "object", "properties": {"on": {"type": "boolean"}}, "required": ["on"]},
+    "hven": {"kind": "action", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "phone_status",
+    "description": "This phone's battery, Wi-Fi, Bluetooth, do not disturb, media volume and free storage.",
+    "parameters": {"type": "object", "properties": {}, "required": []},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
   },
   {
     "name": "media_control",
@@ -130,5 +184,47 @@
     "description": "Count the days from today to a date.",
     "parameters": {"type": "object", "properties": {"date": {"type": "string", "format": "date"}}, "required": ["date"]},
     "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "convert",
+    "description": "Convert a value from one unit to another (cup, pt and gal are US).",
+    "parameters": {"type": "object", "properties": {"value": {"type": "number"}, "from_unit": {"type": "string", "enum": ["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "oz", "lb", "ml", "l", "tsp", "tbsp", "floz", "cup", "pt", "gal", "celsius", "fahrenheit", "kmh", "mph"]}, "to_unit": {"type": "string", "enum": ["mm", "cm", "m", "km", "in", "ft", "yd", "mi", "g", "kg", "oz", "lb", "ml", "l", "tsp", "tbsp", "floz", "cup", "pt", "gal", "celsius", "fahrenheit", "kmh", "mph"]}}, "required": ["value", "from_unit", "to_unit"]},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "time_in",
+    "description": "The time in another city: now, or when it is a given time here.",
+    "parameters": {"type": "object", "properties": {"place": {"type": "string", "description": "a major city, e.g. Tokyo"}, "at": {"type": "string", "format": "time", "description": "a time here, HH:MM, 24-hour; default: now"}}, "required": ["place"]},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "web_search",
+    "description": "Open the browser with a web search, for what needs the internet: weather, news, prices, opening hours.",
+    "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    "hven": {"kind": "action", "confirm": false, "opens_app": true}
+  },
+  {
+    "name": "read_notifications",
+    "description": "Read the phone's recent notifications; with an app, only that app's.",
+    "parameters": {"type": "object", "properties": {"app": {"type": "string"}}, "required": []},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "find_files",
+    "description": "Find files by name in the folders the user shared with Hven. Returns numbered matches with their folder.",
+    "parameters": {"type": "object", "properties": {"query": {"type": "string", "description": "Words from the file name"}}, "required": ["query"]},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "read_file",
+    "description": "Read the start of a .txt or .md file found by find_files.",
+    "parameters": {"type": "object", "properties": {"id": {"type": "integer", "description": "The number find_files gave the file"}}, "required": ["id"]},
+    "hven": {"kind": "read", "confirm": false, "opens_app": false}
+  },
+  {
+    "name": "open_file",
+    "description": "Open a file found by find_files in the app that shows it: photos, PDFs, any file.",
+    "parameters": {"type": "object", "properties": {"id": {"type": "integer", "description": "The number find_files gave the file"}}, "required": ["id"]},
+    "hven": {"kind": "action", "confirm": false, "opens_app": true}
   }
 ]
